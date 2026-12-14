@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Compras — pesquise antes de comprar</title>
+<meta name="description" content="Pesquise qualquer produto e receba uma análise completa de preços, cupons, frete, avaliações, reputação da marca e segurança das lojas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f3ec; --card:#fffdf8; --ink:#1d1b16; --muted:#6b665b; --line:#e3ddcf;
+    --accent:#0f6b4f; --accent-ink:#fff; --accent-soft:#e3f1eb; --warn:#9a5b00; --warn-soft:#fff3dc;
+    --danger:#a3261b; --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14130f; --card:#1d1b16; --ink:#f1ede3; --muted:#a8a294; --line:#34312a;
+      --accent:#3fb98c; --accent-ink:#0d1a14; --accent-soft:#17302a; --warn:#f0b45a; --warn-soft:#33270f; --danger:#ff8a7d; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:48px 0 24px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--muted);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+  h1{font-family:Fraunces,Georgia,serif;font-size:clamp(32px,5vw,50px);line-height:1.08;margin:16px 0 12px;letter-spacing:-.01em}
+  .lead{color:var(--muted);font-size:18px;max-width:640px;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  form.card{margin:28px 0 20px}
+  .search{display:flex;gap:10px;flex-wrap:wrap}
+  .search input{flex:1 1 360px}
+  input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  #produto{font-size:18px;padding:15px 16px}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:14px 22px;cursor:pointer}
+  .primary{background:var(--accent);color:var(--accent-ink)}
+  .primary:disabled{opacity:.55;cursor:not-allowed}
+  .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .ghost:hover{background:var(--accent-soft)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+  details.opts{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+  details.opts summary{cursor:pointer;font-weight:600;color:var(--muted);font-size:14px}
+  .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);margin-top:8px}
+  .check input{width:auto}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--ink);border:0}
+  .notice{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:14px;border-left:3px solid var(--warn)}
+  #status{display:none;margin-bottom:18px}
+  #status.on{display:block}
+  .status-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:8px;animation:p 1.2s infinite}
+  @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+  .done .pulse{animation:none}
+  #log{list-style:none;padding:0;margin:12px 0 0;max-height:180px;overflow:auto;font-size:14px;color:var(--muted)}
+  #log li{padding:3px 0;border-bottom:1px dashed var(--line)}
+  #log li::before{content:"🔎 "}
+  #resultado{display:none;margin-bottom:40px}
+  #resultado.on{display:block}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px}
+  .toolbar button{padding:9px 14px;font-size:14px}
+  .report{overflow-wrap:anywhere}
+  .report h1,.report h2,.report h3{font-family:Fraunces,Georgia,serif;line-height:1.2}
+  .report h1{font-size:30px}.report h2{font-size:24px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line)}.report h3{font-size:19px;margin-top:26px}
+  .report table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto;margin:14px 0}
+  .report th,.report td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:110px}
+  .report th{background:var(--accent-soft)}
+  .report blockquote{margin:14px 0;padding:8px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0}
+  .report code{background:var(--accent-soft);padding:1px 6px;border-radius:6px;font-size:.92em}
+  .sources{margin-top:30px;font-size:14px}
+  .sources ol{padding-left:20px;color:var(--muted)}
+  .error{color:var(--danger);font-weight:600}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+  .hidden{display:none!important}
+  @media print{
+    header,form,#status,.toolbar,footer{display:none!important}
+    body{background:#fff;color:#000}.card{border:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span> Radar de Compras</div>
+    <h1>A melhor compra nem sempre é a mais barata.</h1>
+    <p class="lead">Digite o produto. Um agente de IA pesquisa preços em várias lojas, cupons, frete, avaliações reais, reputação da marca e segurança dos vendedores, e entrega um veredito com ranking das ofertas.</p>
+  </header>
+
+  <form id="form" class="card" autocomplete="on">
+    <label for="produto">Qual produto você quer pesquisar?</label>
+    <div class="search">
+      <input id="produto" name="produto" required placeholder="Ex.: Air fryer Mondial 4L, iPhone 16 128GB, tênis Nike Pegasus 41…">
+      <button class="primary" id="btnPesquisar" type="submit">Pesquisar</button>
+    </div>
+    <div class="examples" aria-label="Exemplos">
+      <button type="button" class="chip" data-ex="Robô aspirador Xiaomi Robot Vacuum S20">Robô aspirador Xiaomi S20</button>
+      <button type="button" class="chip" data-ex="Smart TV Samsung 55 polegadas Crystal UHD 4K">Smart TV Samsung 55"</button>
+      <button type="button" class="chip" data-ex="Fone JBL Tune 520BT">Fone JBL Tune 520BT</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="cep">CEP de entrega (recomendado)</label>
+        <input id="cep" name="cep" inputmode="numeric" placeholder="00000-000" maxlength="9">
+        <p class="hint">Sem o CEP, frete e prazo serão mostrados como estimativas.</p>
+      </div>
+      <div>
+        <label for="orcamento">Orçamento máximo (opcional)</label>
+        <input id="orcamento" name="orcamento" placeholder="Ex.: R$ 800">
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <label for="detalhes">Detalhes ou preferências (opcional)</label>
+      <textarea id="detalhes" rows="2" placeholder="Ex.: versão 110V, cor preta, prefiro pagar no Pix, preciso receber em até 5 dias…"></textarea>
+    </div>
+
+    <div id="blocoChave">
+      <details class="opts" id="detChave" open>
+        <summary>Sua chave da API da Anthropic</summary>
+        <div class="grid">
+          <div>
+            <label for="chave">Chave de API</label>
+            <input id="chave" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+            <label class="check"><input type="checkbox" id="lembrar" checked> Lembrar neste navegador</label>
+          </div>
+          <div>
+            <label for="modelo">Modelo</label>
+            <select id="modelo"></select>
+          </div>
+        </div>
+        <p class="hint">A chave é enviada só para a API da Anthropic, direto do seu navegador; este site não tem servidor e não guarda nada. Crie uma em <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Cada pesquisa completa custa alguns centavos de dólar em créditos de API.</p>
+      </details>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ghost" id="btnCopiarPrompt">Não tenho chave: copiar prompt para usar no Claude</button>
+      <span class="hint" id="copiado" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <section id="status" class="card" aria-live="polite">
+    <div class="status-head">
+      <strong id="statusTxt"><span class="pulse"></span>Pesquisando…</strong>
+      <button type="button" class="ghost" id="btnParar">Parar</button>
+    </div>
+    <ul id="log"></ul>
+  </section>
+
+  <section id="resultado">
+    <div class="toolbar">
+      <button type="button" class="ghost" id="btnCopiar">Copiar relatório</button>
+      <button type="button" class="ghost" id="btnBaixar">Baixar (.md)</button>
+      <button type="button" class="ghost" id="btnImprimir">Imprimir / PDF</button>
+    </div>
+    <article class="card">
+      <div id="relatorio" class="report"></div>
+      <div id="fontes" class="sources hidden"></div>
+    </article>
+  </section>
+
+  <footer>
+    O relatório é gerado por IA a partir de buscas na web no momento da pesquisa. Preços, cupons e estoques mudam rápido: confira na página da loja antes de pagar.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="config.js"></script>
+<script src="prompt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
